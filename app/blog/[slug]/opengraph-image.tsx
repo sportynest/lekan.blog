@@ -28,8 +28,9 @@ async function loadCover(cover?: string) {
   }
 }
 
-export default async function PostOpengraphImage({ params }: { params: { slug: string } }) {
-  const post = await getBlogPost(params.slug)
+export default async function PostOpengraphImage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params
+  const post = await getBlogPost(slug)
   const background = await loadCover(post?.cover)
   return renderPreview({
     background,
