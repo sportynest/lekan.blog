@@ -4,8 +4,9 @@ import Image from "next/image"
 import type { Metadata } from "next"
 import "../../blog-post.css"
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
-  const post = await getBlogPost(params.slug)
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params
+  const post = await getBlogPost(slug)
   
   if (!post) {
     return {
@@ -18,13 +19,13 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     description: post.excerpt,
     authors: [{ name: "Lekan (Paul) Soyewo", url: "https://www.lekan.ca" }],
     alternates: {
-      canonical: `/blog/${params.slug}`,
+      canonical: `/blog/${slug}`,
     },
     openGraph: {
       title: post.title,
       description: post.excerpt,
       type: "article",
-      url: `/blog/${params.slug}`,
+      url: `/blog/${slug}`,
       siteName: "Lekan's Blog",
       publishedTime: post.date,
       authors: ["https://www.lekan.ca"],
@@ -44,8 +45,9 @@ export async function generateStaticParams() {
   }))
 }
 
-export default async function BlogPost({ params }: { params: { slug: string } }) {
-  const post = await getBlogPost(params.slug)
+export default async function BlogPost({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params
+  const post = await getBlogPost(slug)
 
   if (!post) {
     notFound()
